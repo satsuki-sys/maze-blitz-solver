@@ -120,18 +120,23 @@ def solve_maze(grid, w, s, e):
 
 
 def main():
+    # The harness mounts the case under /input and /output in its sandbox;
+    # under its process driver those mounts are stand-in directories named
+    # by MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR instead.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     if len(sys.argv) >= 3:
         in_path, out_path = sys.argv[1], sys.argv[2]
     elif len(sys.argv) == 2:
         in_path, out_path = sys.argv[1], None
     else:
         try:
-            names = os.listdir("/input")
+            names = [n for n in os.listdir(in_dir) if n.endswith(".in")]
         except OSError:
             names = []
         if names:
-            in_path = "/input/" + names[0]
-            out_path = "/output/" + os.path.splitext(names[0])[0] + ".out"
+            in_path = os.path.join(in_dir, names[0])
+            out_path = os.path.join(out_dir, os.path.splitext(names[0])[0] + ".out")
         else:
             in_path, out_path = None, None
 
